@@ -1163,43 +1163,41 @@
   }
 
 /* ============================================================
-   CSC PRO THEME — MOBILE REPORTS (MANDAL / SERVICE / TOP)
+   CSC PRO THEME — MOBILE REPORTS (FINAL LOCKED FIX)
    ============================================================ */
 .csc-swipe-hint {
   display: none;
 }
 
 @media (max-width: 768px) {
-  #main-content,
-  #dynamic-content,
-  .csc-report-parent-fix {
+  #app-container #main-content,
+  #app-container #main-content #dynamic-content,
+  #app-container #main-content #dynamic-content .csc-report-parent-fix {
     max-width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
   }
 
-  .csc-report-parent-fix {
+  #app-container #main-content #dynamic-content .csc-report-parent-fix {
     overflow: visible !important;
   }
 
-  /* CSC Theme Swipe Indicator */
-  .csc-swipe-hint {
+  #app-container #main-content #dynamic-content .csc-swipe-hint {
     display: flex !important;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
-    border: 1px solid #bfdbfe;
-    border-radius: 10px;
-    padding: 7px 12px;
-    margin: 0 0 8px 0;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #1e3a8a;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%) !important;
+    border: 1px solid #bfdbfe !important;
+    border-radius: 10px !important;
+    padding: 7px 12px !important;
+    margin: 0 0 8px 0 !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #1e3a8a !important;
   }
 
-  /* Guaranteed Horizontal Scroll Box */
-  .csc-report-scroll-wrap {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap {
     display: block !important;
     width: 100% !important;
     overflow-x: auto !important;
@@ -1211,125 +1209,70 @@
     background: #ffffff !important;
     box-shadow: 0 4px 12px rgba(30, 58, 138, 0.08) !important;
     box-sizing: border-box !important;
+    padding: 0 !important;
   }
 
-  .csc-report-scroll-wrap::-webkit-scrollbar {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap::-webkit-scrollbar {
     height: 6px;
   }
-  .csc-report-scroll-wrap::-webkit-scrollbar-track {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap::-webkit-scrollbar-track {
     background: #eff6ff;
     border-radius: 6px;
   }
-  .csc-report-scroll-wrap::-webkit-scrollbar-thumb {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap::-webkit-scrollbar-thumb {
     background: #2563eb;
     border-radius: 6px;
   }
 
-  table.csc-report-table {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table {
     display: table !important;
     width: max-content !important;
     min-width: 100% !important;
     border-collapse: collapse !important;
+    table-layout: auto !important;
     margin: 0 !important;
     background: #ffffff !important;
-    table-layout: auto !important;
   }
 
-  table.csc-report-table thead { display: table-header-group !important; }
-  table.csc-report-table tbody { display: table-row-group !important; }
-  table.csc-report-table tfoot { display: table-footer-group !important; }
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table thead {
+    display: table-header-group !important;
+  }
 
-  table.csc-report-table tr {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table tbody {
+    display: table-row-group !important;
+  }
+
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table tfoot {
+    display: table-footer-group !important;
+  }
+
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table tr {
     display: table-row !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
+    width: auto !important;
   }
 
-  table.csc-report-table tbody tr:nth-child(even):not(.csc-total-row) {
-    background: #f8fafc !important;
-  }
-
-  table.csc-report-table th {
-    display: table-cell !important;
-    background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 100%) !important;
-    color: #ffffff !important;
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.3px !important;
-    padding: 11px 10px !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    white-space: nowrap !important;
-    border: none !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-bottom: 2px solid #1e3a8a !important;
-  }
-
-  table.csc-report-table th:last-child {
-    border-right: none !important;
-  }
-
-  table.csc-report-table td {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table th,
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table td {
     display: table-cell !important;
     position: static !important;
+    float: none !important;
     width: auto !important;
     min-width: 0 !important;
-    padding: 10px 10px !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-    vertical-align: middle !important;
     white-space: nowrap !important;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    border-right: 1px solid #f1f5f9 !important;
+    vertical-align: middle !important;
     box-sizing: border-box !important;
   }
 
-  table.csc-report-table td:last-child {
-    border-right: none !important;
-  }
-
-  table.csc-report-table td::before,
-  table.csc-report-table td::after {
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table th::before,
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table th::after,
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table td::before,
+  #app-container #main-content #dynamic-content .csc-report-scroll-wrap table.csc-report-table td::after {
     display: none !important;
     content: none !important;
-  }
-
-  table.csc-report-table td.csc-col-text {
-    max-width: 130px !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    color: #475569 !important;
-    font-size: 11.5px !important;
-  }
-
-  table.csc-report-table td.csc-col-name {
-    font-weight: 800 !important;
-    color: #1e3a8a !important;
-  }
-
-  table.csc-report-table td.csc-col-num {
-    font-weight: 700 !important;
-  }
-
-  /* Grand Total Row — Solid CSC Navy Bar */
-  table.csc-report-table tr.csc-total-row,
-  table.csc-report-table tfoot tr {
-    background: #1e3a8a !important;
-  }
-
-  table.csc-report-table tr.csc-total-row td,
-  table.csc-report-table tfoot tr td {
-    background: #1e3a8a !important;
-    color: #ffffff !important;
-    font-weight: 800 !important;
-    font-size: 12.5px !important;
-    border-bottom: none !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
   }
 }
