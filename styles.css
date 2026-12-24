@@ -1163,52 +1163,83 @@
   }
 
 /* ============================================================
-   CLEAN MOBILE TABLE — MANDAL PERFORMANCE REPORT (FIXED)
+   CSC PRO THEME — MOBILE REPORTS (MANDAL / SERVICE / TOP)
    ============================================================ */
-@media (max-width: 768px) {
-  #main-content #dynamic-content div:has(> div > table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i])) {
-    overflow-x: auto !important;
-    max-width: 100% !important;
-  }
+.csc-swipe-hint {
+  display: none;
+}
 
-  #main-content #dynamic-content div:has(> table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i])) {
-    display: block !important;
-    width: 100% !important;
+@media (max-width: 768px) {
+  #main-content,
+  #dynamic-content,
+  .csc-report-parent-fix {
     max-width: 100% !important;
-    overflow-x: auto !important;
-    overflow-y: visible !important;
-    -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-x pan-y !important;
-    border-radius: 12px !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-    background: #ffffff !important;
-    padding: 0 !important;
+    min-width: 0 !important;
     box-sizing: border-box !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) {
+  .csc-report-parent-fix {
+    overflow: visible !important;
+  }
+
+  /* CSC Theme Swipe Indicator */
+  .csc-swipe-hint {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 7px 12px;
+    margin: 0 0 8px 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  /* Guaranteed Horizontal Scroll Box */
+  .csc-report-scroll-wrap {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.08) !important;
+    box-sizing: border-box !important;
+  }
+
+  .csc-report-scroll-wrap::-webkit-scrollbar {
+    height: 6px;
+  }
+  .csc-report-scroll-wrap::-webkit-scrollbar-track {
+    background: #eff6ff;
+    border-radius: 6px;
+  }
+  .csc-report-scroll-wrap::-webkit-scrollbar-thumb {
+    background: #2563eb;
+    border-radius: 6px;
+  }
+
+  table.csc-report-table {
     display: table !important;
     width: max-content !important;
     min-width: 100% !important;
     border-collapse: collapse !important;
     margin: 0 !important;
     background: #ffffff !important;
+    table-layout: auto !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) thead {
-    display: table-header-group !important;
-  }
+  table.csc-report-table thead { display: table-header-group !important; }
+  table.csc-report-table tbody { display: table-row-group !important; }
+  table.csc-report-table tfoot { display: table-footer-group !important; }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody {
-    display: table-row-group !important;
-  }
-
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot {
-    display: table-footer-group !important;
-  }
-
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tr {
+  table.csc-report-table tr {
     display: table-row !important;
     border: none !important;
     border-radius: 0 !important;
@@ -1218,74 +1249,87 @@
     background: #ffffff !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:nth-child(even) {
+  table.csc-report-table tbody tr:nth-child(even):not(.csc-total-row) {
     background: #f8fafc !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th {
+  table.csc-report-table th {
     display: table-cell !important;
-    background: #1e3a8a !important;
+    background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 100%) !important;
     color: #ffffff !important;
     font-size: 11px !important;
     font-weight: 800 !important;
+    letter-spacing: 0.3px !important;
     padding: 11px 10px !important;
     text-align: center !important;
+    vertical-align: middle !important;
     white-space: nowrap !important;
     border: none !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-bottom: 2px solid #1e3a8a !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th:nth-child(2),
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th:nth-child(3) {
-    text-align: left !important;
+  table.csc-report-table th:last-child {
+    border-right: none !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td {
+  table.csc-report-table td {
     display: table-cell !important;
+    position: static !important;
+    width: auto !important;
+    min-width: 0 !important;
     padding: 10px 10px !important;
     font-size: 12.5px !important;
-    text-align: center !important;
+    font-weight: 600 !important;
     vertical-align: middle !important;
     white-space: nowrap !important;
     background: transparent !important;
     border: none !important;
     border-bottom: 1px solid #e2e8f0 !important;
-    width: auto !important;
+    border-right: 1px solid #f1f5f9 !important;
+    box-sizing: border-box !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td::before {
+  table.csc-report-table td:last-child {
+    border-right: none !important;
+  }
+
+  table.csc-report-table td::before,
+  table.csc-report-table td::after {
     display: none !important;
     content: none !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(1) {
-    color: #64748b !important;
-    font-weight: 700 !important;
-  }
-
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(2) {
-    text-align: left !important;
+  table.csc-report-table td.csc-col-text {
+    max-width: 130px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     color: #475569 !important;
     font-size: 11.5px !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(3) {
-    text-align: left !important;
+  table.csc-report-table td.csc-col-name {
     font-weight: 800 !important;
     color: #1e3a8a !important;
   }
 
-  /* Grand Total row ONLY (data-label leni row matrame dark-blue avtundi) */
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:not(:has(td[data-label])),
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot tr {
+  table.csc-report-table td.csc-col-num {
+    font-weight: 700 !important;
+  }
+
+  /* Grand Total Row — Solid CSC Navy Bar */
+  table.csc-report-table tr.csc-total-row,
+  table.csc-report-table tfoot tr {
     background: #1e3a8a !important;
   }
 
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:not(:has(td[data-label])) td,
-  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot tr td {
+  table.csc-report-table tr.csc-total-row td,
+  table.csc-report-table tfoot tr td {
     background: #1e3a8a !important;
     color: #ffffff !important;
     font-weight: 800 !important;
+    font-size: 12.5px !important;
     border-bottom: none !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
   }
 }
