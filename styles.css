@@ -1163,42 +1163,54 @@
   }
 
 /* ============================================================
-   MOBILE COMPACT COMPARISON TABLE — MANDAL PERFORMANCE REPORT
+   CLEAN MOBILE TABLE — MANDAL PERFORMANCE REPORT (FIXED)
    ============================================================ */
 @media (max-width: 768px) {
-  div:has(> table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i])) {
+  #main-content #dynamic-content div:has(> div > table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i])) {
     overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    border-radius: 12px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
-    background: #ffffff !important;
+    max-width: 100% !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) {
-    display: table !important;
+  #main-content #dynamic-content div:has(> table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i])) {
+    display: block !important;
     width: 100% !important;
-    min-width: 540px !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    border-radius: 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) {
+    display: table !important;
+    width: max-content !important;
+    min-width: 100% !important;
     border-collapse: collapse !important;
     margin: 0 !important;
     background: #ffffff !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) thead {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) thead {
     display: table-header-group !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody {
     display: table-row-group !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot {
     display: table-footer-group !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tr {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tr {
     display: table-row !important;
     border: none !important;
-    border-left: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     margin: 0 !important;
@@ -1206,78 +1218,74 @@
     background: #ffffff !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:nth-child(even) {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:nth-child(even) {
     background: #f8fafc !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th {
     display: table-cell !important;
     background: #1e3a8a !important;
     color: #ffffff !important;
-    font-size: 10px !important;
+    font-size: 11px !important;
     font-weight: 800 !important;
-    padding: 9px 6px !important;
+    padding: 11px 10px !important;
     text-align: center !important;
     white-space: nowrap !important;
+    border: none !important;
     border-bottom: 2px solid #1e3a8a !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th:nth-child(2),
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th:nth-child(3) {
+    text-align: left !important;
+  }
+
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td {
     display: table-cell !important;
-    padding: 8px 6px !important;
-    font-size: 11.5px !important;
+    padding: 10px 10px !important;
+    font-size: 12.5px !important;
     text-align: center !important;
     vertical-align: middle !important;
     white-space: nowrap !important;
+    background: transparent !important;
     border: none !important;
     border-bottom: 1px solid #e2e8f0 !important;
     width: auto !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td::before {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td::before {
     display: none !important;
     content: none !important;
   }
 
-  /* Mandal Name column left side pin avtundi */
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) th:nth-child(3),
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(3) {
-    position: sticky !important;
-    left: 0 !important;
-    z-index: 2 !important;
-    text-align: left !important;
-    font-weight: 800 !important;
-    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06) !important;
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(1) {
+    color: #64748b !important;
+    font-weight: 700 !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(3) {
-    background: #ffffff !important;
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(2) {
+    text-align: left !important;
+    color: #475569 !important;
+    font-size: 11.5px !important;
+  }
+
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) td:nth-child(3) {
+    text-align: left !important;
+    font-weight: 800 !important;
     color: #1e3a8a !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:nth-child(even) td:nth-child(3) {
-    background: #f8fafc !important;
-  }
-
-  /* Grand Total row blank white card error fix */
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:has(td[colspan]),
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr[style*="1e3"],
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr[style*="fff"],
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr[style*="white"],
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot tr {
+  /* Grand Total row ONLY (data-label leni row matrame dark-blue avtundi) */
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:not(:has(td[data-label])),
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot tr {
     background: #1e3a8a !important;
   }
 
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:has(td[colspan]) td,
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr[style*="1e3"] td,
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr[style*="fff"] td,
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr[style*="white"] td,
-  table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot tr td {
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tbody tr:not(:has(td[data-label])) td,
+  #main-content #dynamic-content table:has(td[data-label*="MANDAL" i]):has(td[data-label*="DIGIPAY" i]) tfoot tr td {
     background: #1e3a8a !important;
     color: #ffffff !important;
     font-weight: 800 !important;
-    position: static !important;
-    box-shadow: none !important;
-    text-align: center !important;
+    border-bottom: none !important;
   }
 }
