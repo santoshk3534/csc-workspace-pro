@@ -467,7 +467,7 @@
 
         var byHeaders =
           (headTxt.indexOf('MANDAL') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('ACTIVE') !== -1 || headTxt.indexOf('DIGIPAY') !== -1 || headTxt.indexOf('TOTAL VLE') !== -1)) ||
-          (headTxt.indexOf('SERVICE') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('ACTIVE') !== -1 || headTxt.indexOf('VLE') !== -1)) ||
+          (headTxt.indexOf('SERVICE') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('ACTIVE') !== -1 || headTxt.indexOf('VLE') !== -1 || headTxt.indexOf('COUNT') !== -1)) ||
           (headTxt.indexOf('RANK') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('VLE') !== -1 || headTxt.indexOf('POSTER') !== -1));
 
         return byTitle || byHeaders;
@@ -481,7 +481,7 @@
         var tables = root.querySelectorAll('table');
         if (!tables.length) return;
 
-        var headingNodes = root.querySelectorAll('h1, h2, h3, h4');
+        var headingNodes = root.querySelectorAll('h1, h2, h3, h4, .report-title, .card-title');
         var titleTxt = Array.prototype.map.call(headingNodes, function (n) {
           return n.innerText || n.textContent || '';
         }).join(' ');
@@ -509,7 +509,7 @@
               wrap.appendChild(table);
             }
 
-            // Lock ancestors within viewport width
+            // Lock parent cards within viewport width so horizontal scroll always works
             var p = wrap.parentElement;
             var depth = 0;
             while (p && p !== root && depth < 5) {
@@ -534,7 +534,7 @@
               'overflow-y': 'hidden'
             });
 
-            // Force true HTML table layout inline so no old CSS can stack cells vertically
+            // Autofit table width
             setImp(table, {
               'display': 'table',
               'width': 'max-content',
@@ -555,9 +555,8 @@
               setImp(el, { 'display': 'table-footer-group', 'width': 'auto' });
             });
 
-            // Style header row & classify columns
-            var headerRows = table.querySelectorAll('thead tr');
-            Array.prototype.forEach.call(headerRows, function (tr) {
+            // Header row: 100% centered + autofit
+            Array.prototype.forEach.call(table.querySelectorAll('thead tr'), function (tr) {
               setImp(tr, {
                 'display': 'table-row',
                 'width': 'auto',
@@ -572,13 +571,10 @@
 
             var ths = table.querySelectorAll('thead th');
             if (!ths.length) ths = table.querySelectorAll('tr:first-child th');
-            var colTypes = [];
+            var nameCols = [];
             Array.prototype.forEach.call(ths, function (th, idx) {
               var t = (th.innerText || th.textContent || '').trim().toUpperCase();
-              var type = 'num';
-              if (/(MANDAL|SERVICE|VLE\s*NAME|NAME|CENTER)/.test(t)) type = 'name';
-              else if (/(DISTRICT|VILLAGE|CATEGORY|TYPE|CSC\s*ID)/.test(t)) type = 'text';
-              colTypes[idx] = type;
+              nameCols[idx] = /(MANDAL|SERVICE|VLE\s*NAME|NAME|CENTER)/.test(t);
 
               setImp(th, {
                 'display': 'table-cell',
@@ -587,22 +583,27 @@
                 'width': 'auto',
                 'min-width': '0',
                 'max-width': 'none',
-                'padding': '11px 10px',
+                'overflow': 'visible',
+                'text-overflow': 'clip',
+                'padding': '11px 12px',
+                'padding-left': '12px',
+                'padding-right': '12px',
                 'white-space': 'nowrap',
                 'vertical-align': 'middle',
+                'text-align': 'center',
+                'text-align-last': 'center',
                 'background': '#1e3a8a',
                 'color': '#ffffff',
                 'font-size': '11px',
                 'font-weight': '800',
                 'letter-spacing': '0.3px',
-                'text-align': type === 'num' ? 'center' : 'left',
                 'border': 'none',
-                'border-right': '1px solid rgba(255,255,255,0.15)',
+                'border-right': '1px solid rgba(255,255,255,0.16)',
                 'border-bottom': '2px solid #1e3a8a'
               });
             });
 
-            // Style every body & footer row cleanly side-by-side
+            // Body & Footer rows: 100% centered + zero name cut-off (full autofit)
             var rows = table.querySelectorAll('tbody tr, tfoot tr');
             Array.prototype.forEach.call(rows, function (tr, rIdx) {
               var tds = tr.querySelectorAll('td');
@@ -640,8 +641,8 @@
               });
 
               Array.prototype.forEach.call(tds, function (td, cIdx) {
-                var type = colTypes[cIdx] || 'num';
                 if (isTotal) {
+                  tr.classList.add('csc-total-row');
                   setImp(td, {
                     'display': 'table-cell',
                     'position': 'static',
@@ -649,45 +650,72 @@
                     'width': 'auto',
                     'min-width': '0',
                     'max-width': 'none',
-                    'padding': '10px 10px',
+                    'overflow': 'visible',
+                    'text-overflow': 'clip',
+                    'padding': '10px 12px',
+                    'padding-left': '12px',
+                    'padding-right': '12px',
                     'white-space': 'nowrap',
                     'vertical-align': 'middle',
+                    'text-align': 'center',
+                    'text-align-last': 'center',
                     'background': '#1e3a8a',
                     'color': '#ffffff',
                     'font-size': '12.5px',
                     'font-weight': '800',
-                    'text-align': 'center',
                     'border': 'none',
-                    'border-right': '1px solid rgba(255,255,255,0.15)'
+                    'border-right': '1px solid rgba(255,255,255,0.16)'
                   });
-                  Array.prototype.forEach.call(td.querySelectorAll('span, b, strong, div'), function (child) {
-                    setImp(child, { 'color': '#ffffff', 'background': 'transparent' });
+                  Array.prototype.forEach.call(td.querySelectorAll('span, b, strong, div, p'), function (child) {
+                    setImp(child, {
+                      'color': '#ffffff',
+                      'background': 'transparent',
+                      'text-align': 'center',
+                      'max-width': 'none',
+                      'overflow': 'visible'
+                    });
                   });
                 } else {
+                  tr.classList.remove('csc-total-row');
                   var tdProps = {
                     'display': 'table-cell',
                     'position': 'static',
                     'float': 'none',
                     'width': 'auto',
                     'min-width': '0',
-                    'max-width': type === 'text' ? '125px' : 'none',
-                    'overflow': type === 'text' ? 'hidden' : 'visible',
-                    'text-overflow': type === 'text' ? 'ellipsis' : 'clip',
-                    'padding': '9px 10px',
+                    'max-width': 'none',
+                    'overflow': 'visible',
+                    'text-overflow': 'clip',
+                    'padding': '10px 12px',
+                    'padding-left': '12px',
+                    'padding-right': '12px',
                     'white-space': 'nowrap',
                     'vertical-align': 'middle',
+                    'text-align': 'center',
+                    'text-align-last': 'center',
                     'background': 'transparent',
-                    'font-size': type === 'text' ? '11.5px' : '12.5px',
-                    'text-align': type === 'num' ? 'center' : 'left',
+                    'font-size': '12.5px',
                     'border': 'none',
                     'border-bottom': '1px solid #e2e8f0',
                     'border-right': '1px solid #f1f5f9'
                   };
-                  if (type === 'name') {
+                  if (nameCols[cIdx]) {
                     tdProps['font-weight'] = '800';
                     tdProps['color'] = '#1e3a8a';
                   }
                   setImp(td, tdProps);
+                  Array.prototype.forEach.call(td.querySelectorAll('span, div, b, strong, small, p, a'), function (child) {
+                    setImp(child, {
+                      'text-align': 'center',
+                      'float': 'none',
+                      'max-width': 'none',
+                      'overflow': 'visible',
+                      'text-overflow': 'clip'
+                    });
+                    if (child.tagName === 'DIV') {
+                      setImp(child, { 'justify-content': 'center', 'margin-left': 'auto', 'margin-right': 'auto' });
+                    }
+                  });
                 }
               });
             });
@@ -698,9 +726,12 @@
       }
 
       var timer = null;
+      var backupTimer = null;
       function scheduleFormat() {
         clearTimeout(timer);
+        clearTimeout(backupTimer);
         timer = setTimeout(formatMobileReports, 60);
+        backupTimer = setTimeout(formatMobileReports, 350);
       }
 
       window.addEventListener('load', function () {
