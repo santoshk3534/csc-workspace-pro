@@ -2,22 +2,442 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>CSC Workspace Pro</title>
-  <link rel="manifest" href="manifest.json?v=3">
-  <link rel="icon" type="image/png" href="image001.png?v=3">
-  <link rel="apple-touch-icon" href="image001.png?v=3">
+
+  <link rel="manifest" href="manifest.json?v=4">
+  <link rel="icon" type="image/png" href="image001.png?v=4">
+  <link rel="apple-touch-icon" href="image001.png?v=4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#1e3a8a">
-  <style>
-    html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #f8fafc; }
-    iframe { border: none; width: 100%; height: 100%; display: block; }
-  </style>
+
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycby7SopBWaf4PpiEz1USqQiif97d8G9ZNKO3DZwcAN3SCNzzU-WxpEfxrRGRzaRkfEJ-/exec" allow="geolocation; clipboard-write; camera"></iframe>
+
+  <!-- ==================== 1. LOGIN SECTION ==================== -->
+  <div id="login-section">
+    <div class="login-box">
+      <div class="login-logo"></div>
+      <h2 style="color: #1e3c72; margin-top: 0; margin-bottom: 8px; font-weight: 900; font-size: 24px;">Workspace Pro</h2>
+      <div style="color: #64748b; font-size:13px; font-weight:700; margin-bottom: 30px;">Welcome back! Please login to continue.</div>
+
+      <div class="input-group">
+        <label>SELECT PROFILE</label>
+        <select id="login-emp" class="login-input">
+          <option value="">-- Choose Your Name --</option>
+          <option value="Admin">Admin (Master Access)</option>
+          <option value="Santosh Kumar">Santosh Kumar</option>
+          <option value="Allu Jagadeesh">Allu Jagadeesh</option>
+          <option value="Kada Siva">Kada Siva</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>SECURITY PIN</label>
+        <input type="password" inputmode="numeric" id="login-pin" class="login-input" placeholder="• • • •" autocomplete="new-password">
+      </div>
+
+      <div style="text-align: right; margin-top: -10px; margin-bottom: 20px;">
+        <a href="javascript:void(0);" onclick="showForgotPinModal()" style="font-size: 13px; color: #3182ce; font-weight: 700; text-decoration: none;">Forgot PIN?</a>
+      </div>
+
+      <div id="login-error-msg">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="login-error-text">Invalid Security PIN. Please try again.</span>
+      </div>
+
+      <button onclick="loginToApp()" id="login-btn-main" class="login-btn">
+        <i class="fa-solid fa-lock" style="margin-right:8px;"></i> Secure Login
+      </button>
+
+      <div style="margin-top: 25px; font-size: 11px; color: #a0aec0; font-weight: 600;">
+        <i class="fa-solid fa-shield-halved"></i> Protected by Google Cloud Security
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN APP CONTAINER ==================== -->
+  <div id="app-container" class="hidden">
+    <button id="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i> Menu</button>
+    <button id="fullscreen-btn" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i></button>
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="my-sidebar">
+      <div class="sidebar-header">
+        <div class="user-avatar">👨‍💼</div>
+        <div style="font-size: 13px; opacity: 0.9; margin-bottom: 5px;">Welcome Back,</div>
+        <div id="user-display-name" style="font-weight: 800; font-size: 18px;">User</div>
+      </div>
+      <div class="menu-list"></div>
+      <div class="logout-btn" onclick="logout()"><i class="fa-solid fa-power-off"></i> Logout</div>
+    </div>
+
+    <div id="main-content">
+      <div id="dynamic-content"></div>
+
+      <!-- ==================== 1GP - 1CSC MAPPING VIEW ==================== -->
+      <div id="gp-mapping" style="display:none;">
+        <!-- Update GP Mapping Modal -->
+        <div id="gp-update-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.8); z-index:10000; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+          <div style="background:#fff; width:90%; max-width:400px; padding:25px; border-radius:16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+            <h3 style="margin-top:0; color:#1e293b; border-bottom:2px solid #f1f5f9; padding-bottom:12px; font-size:18px;">Update GP Mapping</h3>
+            <p id="modal-gp-name" style="font-weight:800; color:#e11d48; margin-bottom:20px; font-size:15px;"></p>
+            <input type="hidden" id="modal-row-id">
+            <label style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:5px; display:block;">CSC ID</label>
+            <input type="text" id="modal-csc-id" placeholder="Enter CSC ID" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; font-size:14px;">
+            <label style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:5px; display:block;">VLE Name</label>
+            <input type="text" id="gp-vle-name" placeholder="Enter VLE Name" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; font-size:14px;">
+            <label style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:5px; display:block;">Mobile Number</label>
+            <input type="text" id="modal-mobile" placeholder="Enter Mobile No" style="width:100%; padding:12px; margin-bottom:25px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box; font-size:14px;">
+            <div style="display:flex; gap:12px;">
+              <button onclick="closeGPModal()" style="flex:1; padding:12px; background:#64748b !important; color:#ffffff !important; border:none; border-radius:8px; cursor:pointer; font-weight:800;">Cancel</button>
+              <button id="btn-save-gp" onclick="saveGPUpdate()" style="flex:1; padding:12px; background:#2563eb !important; color:#ffffff !important; border:none; border-radius:8px; cursor:pointer; font-weight:800;">Save Data</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GP & VLE Stats Cards -->
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+          <div style="display: flex; gap: 15px; width: 100%;">
+            <div onclick="setCardFilter('')" style="flex: 1; background: #fff; padding: 12px 15px; border-radius: 10px; border-left: 4px solid #2B3674; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; text-align: center;">
+              <div style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase;">Total GPs</div>
+              <div id="gp-total" style="font-size: 22px; font-weight: 800; color: #2B3674; margin-top: 2px;">0</div>
+            </div>
+            <div onclick="setCardFilter('MAPPED')" style="flex: 1; background: #fff; padding: 12px 15px; border-radius: 10px; border-left: 4px solid #38A169; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; text-align: center;">
+              <div style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase;">Mapped GPs</div>
+              <div id="gp-mapped" style="font-size: 22px; font-weight: 800; color: #38A169; margin-top: 2px;">0</div>
+            </div>
+            <div onclick="setCardFilter('PENDING')" style="flex: 1; background: #fff; padding: 12px 15px; border-radius: 10px; border-left: 4px solid #E53E3E; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; text-align: center;">
+              <div style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase;">Pending GPs</div>
+              <div id="gp-pending" style="font-size: 22px; font-weight: 800; color: #E53E3E; margin-top: 2px;">0</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; width: 100%;">
+            <div onclick="setActivityFilter('ALL')" style="flex: 1; background: #fff; padding: 12px 15px; border-radius: 10px; border-left: 4px solid #3b82f6; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; text-align: center;">
+              <div style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase;">Total VLEs</div>
+              <div id="stat-total" style="font-size: 22px; font-weight: 800; color: #3b82f6; margin-top: 2px;">0</div>
+            </div>
+            <div onclick="setActivityFilter('ACTIVE')" style="flex: 1; background: #fff; padding: 12px 15px; border-radius: 10px; border-left: 4px solid #10b981; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; text-align: center;">
+              <div style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase;">Active (Month)</div>
+              <div id="stat-active" style="font-size: 22px; font-weight: 800; color: #10b981; margin-top: 2px;">0</div>
+            </div>
+            <div onclick="setActivityFilter('INACTIVE')" style="flex: 1; background: #fff; padding: 12px 15px; border-radius: 10px; border-left: 4px solid #ef4444; box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer; text-align: center;">
+              <div style="font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase;">Inactive (0 Txns)</div>
+              <div id="stat-inactive" style="font-size: 22px; font-weight: 800; color: #ef4444; margin-top: 2px;">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GP Filters Bar -->
+        <div style="display: flex; gap: 15px; margin-bottom: 20px; background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); align-items: center; flex-wrap: wrap;">
+          <input type="text" id="gp-search" placeholder="Search GP, CSC ID, Name..." onkeyup="filterGPTable()" style="flex: 2; min-width: 150px; padding: 10px 15px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; outline: none;">
+          <select id="gp-month-filter" onchange="loadGPMapping()" style="flex: 1; min-width: 130px; padding: 10px 15px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ebf8ff; font-size: 13px; outline: none; cursor: pointer; color: #2b6cb0; font-weight: bold;">
+            <option value="">-- Month --</option>
+          </select>
+          <select id="gp-district-filter" onchange="onDistrictChange()" style="flex: 1; min-width: 130px; padding: 10px 15px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; outline: none; cursor: pointer;">
+            <option value="">All Districts</option>
+          </select>
+          <select id="gp-mandal-filter" onchange="filterGPTable()" style="flex: 1; min-width: 130px; padding: 10px 15px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; outline: none; cursor: pointer;">
+            <option value="">All Mandals</option>
+          </select>
+          <button onclick="resetGPFilters()" style="padding: 10px 15px; background: #64748b; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;" title="Reset Filters">Reset</button>
+          <button onclick="openAnalysisModal()" style="padding: 10px 15px; background: #8b5cf6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;">Mandal Analysis</button>
+          <button onclick="exportGPTable()" style="padding: 10px 15px; background: #2563eb; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;">Export CSV</button>
+        </div>
+
+        <div id="gp-table-area"></div>
+
+        <!-- Mandal Analysis Modal -->
+        <div id="analysis-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.8); z-index:10000; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+          <div id="analysis-modal-content" style="background:#fff; width:96%; max-width:1180px; padding:22px; border-radius:16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); max-height: 88vh; display: flex; flex-direction: column;">
+            <div id="modal-header-controls" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">
+              <div>
+                <h3 style="margin:0; color:#1e293b; font-size:18px;">Month-to-Month Comparison</h3>
+                <div style="font-size:11px; color:#64748b; margin-top:2px;">ఏ మండలం పక్కన ఉన్న <b style="color:#c2410c;">Dropped</b> నంబర్ మీద క్లిక్ చేసినా వాళ్ల ఫాలో-అప్ లిస్ట్ ఓపెన్ అవుతుంది</div>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span style="font-size:11px; font-weight:800; color:#475569;">From:</span>
+                <select id="modal-base-month-filter" onchange="renderAnalysisTable()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff7ed; color:#c2410c; font-size: 13px; font-weight:bold; outline: none; cursor: pointer;"></select>
+                <span style="font-size:11px; font-weight:800; color:#475569;">To:</span>
+                <select id="modal-month-filter" onchange="renderAnalysisTable()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #bfdbfe; background: #ebf8ff; color:#2b6cb0; font-size: 13px; font-weight:bold; outline: none; cursor: pointer;"></select>
+                <select id="modal-district-filter" onchange="renderAnalysisTable()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; outline: none; cursor: pointer;">
+                  <option value="">All Districts</option>
+                </select>
+                <button id="export-img-btn" onclick="downloadAnalysisImage()" style="padding: 8px 14px; background: #8b5cf6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px;"><i class="fa-solid fa-image"></i> Export Image</button>
+                <button onclick="closeAnalysisModal()" style="background: #ef4444; color: white; border: none; font-size: 13px; font-weight: bold; cursor: pointer; padding: 8px 14px; border-radius: 8px;">CLOSE X</button>
+              </div>
+            </div>
+            <div style="overflow-y: auto; flex: 1; background: #fff;" id="analysis-table-container">
+              <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; background: #fff;">
+                <thead style="background: #f8fafc; position: sticky; top: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); z-index: 5;">
+                  <tr>
+                    <th style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; text-align: left;">Mandal</th>
+                    <th style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0;">Total GPs</th>
+                    <th style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; color: #166534;">Mapped</th>
+                    <th id="modal-prev-month-header" style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; color: #64748b;">Base Active</th>
+                    <th id="modal-active-header" style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; color: #10b981;">Current Active</th>
+                    <th style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; color: #f59e0b;">Growth/Fall</th>
+                    <th id="modal-dropped-header" style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; color: #c2410c; background: #fff7ed;">Dropped (Follow-up)</th>
+                    <th style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; color: #ef4444;">Inactive</th>
+                    <th style="padding: 11px 8px; border-bottom: 2px solid #e2e8f0; color: #0284c7;">Active %</th>
+                  </tr>
+                </thead>
+                <tbody id="analysis-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. GLOBAL LOADERS & MODALS ==================== -->
+  <div id="full-screen-loader" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.55); backdrop-filter:blur(4px); z-index:99999; justify-content:center; align-items:center;">
+    <div class="csc-loader-card">
+      <div class="csc-orbit-wrap">
+        <div class="csc-core-badge">CSC</div>
+        <div class="csc-orbit-ring">
+          <div class="csc-orbit-icon csc-icon-1"><i class="fa-solid fa-wallet"></i></div>
+          <div class="csc-orbit-icon csc-icon-2"><i class="fa-solid fa-train"></i></div>
+          <div class="csc-orbit-icon csc-icon-3"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="csc-orbit-icon csc-icon-4"><i class="fa-solid fa-fingerprint"></i></div>
+        </div>
+      </div>
+      <div style="font-size:17px; font-weight:800; color:#1e3c72; letter-spacing:0.3px;">Loading CSC Data...</div>
+      <div style="font-size:12px; color:#64748b; margin-top:4px; font-weight:600;">Syncing services &amp; records</div>
+    </div>
+  </div>
+
+  <div id="custom-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.7); z-index:10060; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
+    <div style="background:white; padding:30px 20px; border-radius:20px; text-align:center; width:90%; max-width:320px; box-shadow:0 15px 35px rgba(15, 23, 42, 0.2);">
+      <div id="modal-icon" style="font-size: 45px; margin-bottom: 10px;">❓</div>
+      <h4 id="modal-title" style="margin-top:0; color:#1a202c; font-size:18px; font-weight:800; margin-bottom:8px;">Message</h4>
+      <div id="modal-msg" style="color:#4a5568; font-size:13px; font-weight:600; line-height:1.5; margin-bottom:25px;">Details</div>
+      <div style="display:flex; gap:12px;">
+        <button id="modal-yes" style="flex:1; background:#3182ce; color:white; border:none; padding:12px; border-radius:10px; font-weight:700; cursor:pointer; font-size:14px;">Confirm</button>
+        <button id="modal-cancel" onclick="document.getElementById('custom-modal').style.display='none';" style="background-color: #718096 !important; color: #ffffff !important; border: none !important; padding: 12px 20px !important; border-radius: 10px !important; font-weight: 700 !important; flex: 1 !important; cursor: pointer !important; font-size: 14px !important;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wa-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.7); z-index:10060; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
+    <div style="background:white; padding:25px 20px; border-radius:20px; width:90%; max-width:350px;">
+      <h4 style="margin-top:0; color:#1a202c; font-size:16px; font-weight:800; margin-bottom:15px;"><i class="fa-brands fa-whatsapp" style="color:#25D366; font-size:20px; margin-right:5px;"></i> Send Message</h4>
+      <div style="text-align:left; font-size:12px; color:#4a5568; margin-bottom:5px; font-weight:700;" id="wa-preview-top"></div>
+      <textarea id="wa-custom-text" class="modern-search" style="border-radius:10px; padding:10px; width:100%; height:110px; margin-bottom:5px; resize:none; font-size:13px;"></textarea>
+      <div style="font-size:10px; color:#a0aec0; font-weight:600; margin-bottom:10px; text-align:right;"><i class="fa-solid fa-floppy-disk"></i> Message auto-saved</div>
+      <div style="text-align:left; font-size:12px; color:#4a5568; margin-bottom:20px; font-weight:700;" id="wa-preview-bottom"></div>
+      <div style="display:flex; gap:10px;">
+        <button onclick="sendWaMsg()" style="flex:1; background:#25D366; color:white; border:none; padding:12px; border-radius:10px; font-weight:800; cursor:pointer; font-size:14px;"><i class="fa-solid fa-paper-plane" style="margin-right:5px;"></i> Send</button>
+        <button onclick="document.getElementById('wa-modal').style.display='none'" style="background:#718096; color:#ffffff !important; border:none; padding:12px; border-radius:10px; font-weight:700; flex:1; cursor:pointer; font-size:14px;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg" style="display:none; position:fixed; bottom:40px; left:50%; transform:translateX(-50%); background:#1e3c72; color:white; padding:16px 32px; border-radius:50px; z-index:10070; font-weight:700; box-shadow: 0 10px 20px rgba(30,60,114,0.3);"></div>
+
+  <div id="vle-service-modal" class="service-modal-overlay">
+    <div class="service-modal-box">
+      <div class="service-modal-header">
+        <div>
+          <div style="font-size:12px; font-weight:700; opacity:0.8; letter-spacing:1px; margin-bottom:4px; text-transform:uppercase;">Service Wise Report</div>
+          <h3 id="modal-vle-name" style="margin:0; font-size:22px; font-weight:800;">VLE Name</h3>
+          <div id="modal-vle-id" onclick="copyText(this.innerText)" title="Click to copy" style="cursor:pointer; font-size:13px; font-weight:600; margin-top:4px; background:rgba(255,255,255,0.15); display:inline-block; padding:3px 10px; border-radius:50px;">ID: 12345</div>
+        </div>
+        <button onclick="closeServiceModal()" style="background:rgba(255,255,255,0.2); border:none; color:white; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:18px;"><i class="fa-solid fa-times"></i></button>
+      </div>
+      <div class="service-modal-body custom-scrollbar" id="modal-service-content"></div>
+    </div>
+  </div>
+
+  <div id="edit-vle-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.7); z-index:10080; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
+    <div style="background:white; padding:25px; border-radius:20px; width:90%; max-width:400px; box-shadow:0 15px 35px rgba(0,0,0,0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #edf2f7; padding-bottom:10px;">
+        <h3 style="margin:0; color:#1e3c72; font-weight:800;">Edit VLE Details</h3>
+        <span onclick="document.getElementById('edit-vle-modal').style.display='none'" style="font-size:28px; cursor:pointer; color:red; font-weight:900;">&#10006;</span>
+      </div>
+      <div style="margin-bottom:15px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">VLE ID</label><input type="text" id="edit-vle-id" readonly style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9; outline:none; color:#64748b;"></div>
+      <div style="margin-bottom:15px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">Mobile Number</label><input type="text" id="edit-mobile" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <div style="margin-bottom:15px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">Village / Address</label><input type="text" id="edit-village" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <div style="margin-bottom:15px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">Recovery Pending (₹)</label><input type="number" id="edit-recovery" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <div style="margin-bottom:18px; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="font-size:12px; font-weight:800; color:#4a5568;">Center GPS Location <span style="font-weight:600; color:#94a3b8;">(Optional)</span></label>
+          <button type="button" onclick="captureEditVleGps()" style="background:#059669 !important; color:#ffffff !important; border:none !important; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(5,150,105,0.25);"><i class="fa-solid fa-location-crosshairs"></i> Capture GPS</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="edit-lat" placeholder="Latitude" style="width:50%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; outline:none;">
+          <input type="text" id="edit-lng" placeholder="Longitude" style="width:50%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; outline:none;">
+        </div>
+        <div id="edit-gps-status" style="font-size:11px; color:#64748b; margin-top:4px; font-weight:600;"></div>
+        <div style="margin-top:8px;">
+          <label style="font-size:11px; font-weight:700; color:#4a5568;">Captured GPS Address (అవసరమైతే ఎడిట్ చేయొచ్చు)</label>
+          <textarea id="edit-gps-address" rows="2" placeholder="Capture GPS నొక్కగానే పూర్తి అడ్రస్ ఇక్కడ వస్తుంది..." style="width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; margin-top:3px; box-sizing:border-box;"></textarea>
+        </div>
+        <div style="margin-top:6px;">
+          <input type="text" id="edit-gps-pincode" placeholder="Pincode (ఆటోమేటిక్‌గా వస్తుంది)" style="width:100%; padding:7px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:12px; box-sizing:border-box;">
+        </div>
+      </div>
+      <button onclick="saveVleEditsDirect()" class="btn-primary" style="width:100%; padding:12px;">Save Changes</button>
+    </div>
+  </div>
+
+  <div id="add-vle-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.7); z-index:10080; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
+    <div style="background:white; padding:25px; border-radius:20px; width:90%; max-width:400px; box-shadow:0 15px 35px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #edf2f7; padding-bottom:10px;">
+        <h3 style="margin:0; color:#38a169; font-weight:900;"><i class="fa-solid fa-user-plus"></i> Add New VLE</h3>
+        <button onclick="document.getElementById('add-vle-modal').style.display='none'" style="background:#e53e3e; border:none; font-size:18px; cursor:pointer; color:#ffffff; width:32px; height:32px; border-radius:50%; display:flex; justify-content:center; align-items:center;"><i class="fa-solid fa-xmark" style="color:#ffffff;"></i></button>
+      </div>
+      <div style="margin-bottom:12px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">VLE ID</label><input type="text" id="add-vle-id" placeholder="Enter ID" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <div style="margin-bottom:12px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">VLE Name</label><input type="text" id="add-vle-name" placeholder="Full Name" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <div style="margin-bottom:12px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">Mobile Number</label><input type="text" id="add-mobile" placeholder="Mobile" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <div style="flex:1;">
+          <label style="font-size:12px; font-weight:800; color:#4a5568;">District</label>
+          <select id="add-district" onchange="updateAddVleMandals()" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none; background:#fff; color:#4a5568;">
+            <option value="">-- Select District --</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:12px; font-weight:800; color:#4a5568;">Mandal</label>
+          <select id="add-mandal" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none; background:#fff; color:#4a5568;">
+            <option value="">-- Select Mandal --</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">Village / Address</label><input type="text" id="add-village" placeholder="Village" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <div style="margin-bottom:20px;"><label style="font-size:12px; font-weight:800; color:#4a5568;">Premium Services</label><input type="text" id="add-premium" placeholder="e.g. SISHU AADHAAR, UCL" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; outline:none;"></div>
+      <button onclick="saveNewVleDirect()" class="btn-primary" style="width:100%; padding:12px; background:#38a169;">Save New VLE</button>
+    </div>
+  </div>
+
+  <!-- New PIN Setup Modal -->
+  <div id="new-pin-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+    <div style="background:#fff; padding:35px 30px; border-radius:20px; width:90%; max-width:350px; text-align:center; box-shadow:0 25px 50px rgba(0,0,0,0.2);">
+      <h3 style="margin-top:0; color:#1e3c72; font-weight:900;">Set New PIN</h3>
+      <p style="font-size:13px; color:#64748b; font-weight:600; margin-bottom:20px;">Please change your default PIN (1234) to a new secure PIN.</p>
+      <input type="password" id="setup-new-pin" class="login-input" placeholder="Enter New PIN" inputmode="numeric" style="margin-bottom:15px; text-align:center;">
+      <input type="password" id="setup-confirm-pin" class="login-input" placeholder="Confirm New PIN" inputmode="numeric" style="margin-bottom:20px; text-align:center;">
+      <button onclick="saveNewPin()" id="save-pin-btn" class="login-btn">Save &amp; Login</button>
+    </div>
+  </div>
+
+  <!-- Appreciation Poster Generator Modal -->
+  <div id="poster-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.9); z-index:100000; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+    <div style="background:#f8fafc; padding:20px; border-radius:15px; width:95%; max-width:460px; box-shadow:0 25px 50px rgba(0,0,0,0.5); position:relative; max-height: 95vh; overflow-y: auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h3 style="margin:0; color:#1e3c72; font-weight:900; font-size:16px;"><i class="fa-solid fa-award"></i> Appreciation Poster</h3>
+        <button onclick="document.getElementById('poster-modal').style.display='none'" style="background:#e53e3e; color:white; border:none; border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:14px; display:flex; justify-content:center; align-items:center;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:15px; justify-content:center; align-items:center;">
+        <label for="vle-photo-upload" class="hover-lift" style="flex:1; background:#2b6cb0; color:white; padding:10px 15px; border-radius:8px; cursor:pointer; font-weight:800; font-size:13px; text-align:center; margin:0; border:2px solid #1e3c72;">
+          <i class="fa-solid fa-camera"></i> Upload Photo
+        </label>
+        <input type="file" id="vle-photo-upload" accept="image/*" style="display:none;" onchange="previewVlePhoto(event)">
+        <button onclick="downloadPosterImage(event)" class="hover-lift" style="flex:1; margin:0; padding:10px 15px; font-size:13px; border-radius:8px; background:#2f855a; color:white; font-weight:800; border:2px solid #276749; cursor:pointer;">
+          <i class="fa-solid fa-download"></i> Download HD
+        </button>
+      </div>
+
+      <div id="capture-poster-area" style="width: 400px; height: 660px; margin: 0 auto; background: #ffffff; position:relative; box-shadow:0 15px 35px rgba(0,0,0,0.2); border: 8px solid #1e3c72; border-radius: 15px; box-sizing: border-box; overflow: hidden;">
+        <div style="position:absolute; top: 6px; left: 6px; right: 6px; bottom: 6px; border: 2px solid #d69e2e; border-radius: 8px; z-index:1; pointer-events: none;"></div>
+        <div style="position:absolute; top:0; left:0; right:0; bottom:0; background: radial-gradient(circle at 50% 50%, rgba(49, 130, 206, 0.04) 0%, transparent 80%); z-index:1;"></div>
+        <div style="position:relative; z-index:2; padding:25px; display:flex; flex-direction:column; justify-content:space-between; height:100%; box-sizing:border-box;">
+          <div style="display:flex; justify-content:space-between; align-items:center; height: 45px;">
+            <img id="logo-csc" src="" crossorigin="anonymous" style="height: 32px; width: 105px; object-fit: contain; object-position: left center;">
+            <img id="logo-di" src="" crossorigin="anonymous" style="height: 32px; width: 105px; object-fit: contain; object-position: right center; mix-blend-mode: darken;">
+          </div>
+          <div style="text-align:center; margin-top:5px;">
+            <div style="font-family: 'Brush Script MT', 'Comic Sans MS', cursive; font-size:36px; color:#e53e3e; font-weight:bold; transform:rotate(-3deg); margin-bottom:5px;">Congratulations!</div>
+            <div style="font-size:26px; font-weight:900; color:#d69e2e; text-transform:uppercase; letter-spacing:1.5px; font-family: 'Arial Black', Impact, sans-serif;">Star Performer</div>
+            <div style="font-size:10px; font-weight:900; color:#1e3c72; letter-spacing:2.5px; margin-top:4px; padding-bottom: 5px; border-bottom: 1px solid rgba(30, 60, 114, 0.2); display: inline-block;">CERTIFICATE OF EXCELLENCE</div>
+          </div>
+          <div style="text-align:center; margin-top: 5px;">
+            <div style="width:115px; height:115px; margin:0 auto; border-radius:50%; border:4px solid #d69e2e; padding:4px; background:#fff; box-shadow:0 8px 20px rgba(0,0,0,0.15); overflow:hidden;">
+              <img id="poster-vle-photo" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" crossorigin="anonymous" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+            </div>
+          </div>
+          <div style="text-align:center; margin-top: 5px;">
+            <div id="poster-vle-name" style="font-size:20px; font-weight:900; color:#1e3c72; line-height:1.2; text-transform:uppercase;">VLE Name</div>
+            <div id="poster-vle-id" style="font-size:12px; font-weight:800; color:#4a5568; margin-top:6px; background:#edf2f7; display:inline-block; padding:4px 15px; border-radius:20px; border: 1px solid #cbd5e1;">CSC ID: 000000000000</div>
+            <div id="poster-vle-loc" style="font-size:11.5px; font-weight:800; color:#718096; margin-top:6px;"><i class="fa-solid fa-location-dot" style="color:#e53e3e;"></i> District › Mandal</div>
+          </div>
+          <div style="background:linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding:15px; border-radius:15px; text-align:center; color:white; box-shadow:0 8px 25px rgba(30,60,114,0.3); border:2px solid #d69e2e; margin-top:10px;">
+            <div style="font-size:10px; font-weight:800; color:#bee3f8; margin-bottom:4px; text-transform:uppercase; letter-spacing:1.5px;" id="poster-month">AUG 2026</div>
+            <div style="font-size:16px; font-weight:900; color:#fbd38d; margin-bottom:10px; text-transform:uppercase; letter-spacing: 1px;" id="poster-service-name">ESTAMP</div>
+            <div style="display:flex; justify-content:center; gap:10px; background:rgba(0,0,0,0.25); padding:10px; border-radius:10px; border: 1px solid rgba(255,255,255,0.1);">
+              <div style="flex:1;">
+                <div style="font-size:24px; font-weight:900; color:#fff;" id="poster-txns">0</div>
+                <div style="font-size:9px; font-weight:800; color:#90cdf4; margin-top:3px; letter-spacing: 1px;">TRANSACTIONS</div>
+              </div>
+              <div id="poster-amt-block" style="flex:1; border-left:1px solid rgba(255,255,255,0.2);">
+                <div style="font-size:24px; font-weight:900; color:#fff;" id="poster-amt">₹0</div>
+                <div style="font-size:9px; font-weight:800; color:#90cdf4; margin-top:3px; letter-spacing: 1px;">AMOUNT</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center; padding-top:10px; padding-bottom: 5px;">
+            <div style="width:50px; height:4px; background:#d69e2e; margin:0 auto 6px auto; border-radius:2px;"></div>
+            <div style="font-size:13px; font-weight:800; color:#4a5568; font-style:italic; margin-bottom:4px;">Regards,</div>
+            <div style="font-size:15px; font-weight:900; color:#1e3c72; letter-spacing: 1px;">TEAM CSC</div>
+            <div style="font-size:9px; font-weight:900; color:#718096; letter-spacing:3px; margin-top:2px;">VISAKHAPATNAM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot PIN Modal -->
+  <div id="forgot-pin-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:99999; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+    <div style="background:#fff; padding:35px 30px; border-radius:20px; width:90%; max-width:350px; text-align:center; box-shadow:0 25px 50px rgba(0,0,0,0.2);">
+      <h3 style="margin-top:0; color:#1e3c72; font-weight:900;">Reset PIN</h3>
+      <p style="font-size:13px; color:#64748b; font-weight:600; margin-bottom:20px;">Verify your mobile number to reset PIN.</p>
+      <select id="forgot-name" class="login-input" style="margin-bottom:15px; text-align:center; text-align-last:center;">
+        <option value="">-- Select Profile --</option>
+        <option value="Admin">Admin</option>
+        <option value="Santosh Kumar">Santosh Kumar</option>
+        <option value="Allu Jagadeesh">Allu Jagadeesh</option>
+        <option value="Kada Siva">Kada Siva</option>
+      </select>
+      <input type="text" id="forgot-mobile" class="login-input" placeholder="Enter Registered Mobile" inputmode="numeric" style="margin-bottom:20px; text-align:center;">
+      <button onclick="resetForgotPin()" id="reset-pin-btn" class="login-btn">Reset PIN</button>
+      <button onclick="document.getElementById('forgot-pin-modal').style.display='none'" class="btn-action-gray" style="width:100%; margin-top:10px; padding:15px; border-radius:12px; border:none;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Custom Slide Toast -->
+  <div id="csc-toast" style="position:fixed; bottom:30px; right:-400px; width:max-content; min-width:280px; padding:14px 24px; border-radius:12px; color:#ffffff !important; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:flex-start; box-shadow:0 10px 25px rgba(0,0,0,0.3); transition:right 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index:999999; background:#1e3c72;">
+    <div id="csc-toast-icon" style="font-size:20px; margin-right:10px; display:flex; align-items:center;"></div>
+    <div id="csc-toast-text" style="line-height:1.4; color:#ffffff !important; text-align:left;"></div>
+  </div>
+
+  <!-- ==================== 4. API BRIDGE & MODULAR JS ==================== -->
+  <script src="api_bridge.js"></script>
+  <script src="js_core.js"></script>
+  <script src="js_admin.js"></script>
+  <script src="js_dm.js"></script>
+  <script src="js_credentials.js"></script>
+
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+          if (reg && reg.update) reg.update();
+        }).catch(function () {});
+      });
     }
   </script>
 </body>
