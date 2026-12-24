@@ -444,7 +444,15 @@
     (function () {
       var obs = null;
 
-      function isPerformanceTable(table, rootText) {
+      function setImp(el, props) {
+        for (var k in props) {
+          if (Object.prototype.hasOwnProperty.call(props, k)) {
+            el.style.setProperty(k, props[k], 'important');
+          }
+        }
+      }
+
+      function isPerformanceTable(table, titleTxt) {
         if (!table || table.closest('#gp-mapping')) return false;
         var headCells = table.querySelectorAll('thead th');
         if (!headCells.length) headCells = table.querySelectorAll('tr:first-child th');
@@ -454,11 +462,13 @@
           return (h.innerText || h.textContent || '').trim().toUpperCase();
         }).join(' | ');
 
-        var byTitle = /(MANDAL\s+PERFORMANCE|SERVICE\s+(WISE\s+)?PERFORMANCE|TOP\s+PERFORM)/i.test(rootText);
+        var byTitle = /(MANDAL\s+PERFORM|SERVICE\s+(WISE\s+)?(PERFORM|REPORT)|TOP\s+(VLE\s+)?PERFORM)/i.test(titleTxt);
+        if (/VLE\s*(MASTER|DIRECTORY|LIST|FOLLOW)/i.test(titleTxt) && !byTitle) return false;
+
         var byHeaders =
-          (headTxt.indexOf('MANDAL') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('ACTIVE') !== -1 || headTxt.indexOf('VLE') !== -1)) ||
-          (headTxt.indexOf('SERVICE') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('VLE') !== -1 || headTxt.indexOf('ACTIVE') !== -1)) ||
-          (headTxt.indexOf('RANK') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('VLE') !== -1));
+          (headTxt.indexOf('MANDAL') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('ACTIVE') !== -1 || headTxt.indexOf('DIGIPAY') !== -1 || headTxt.indexOf('TOTAL VLE') !== -1)) ||
+          (headTxt.indexOf('SERVICE') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('ACTIVE') !== -1 || headTxt.indexOf('VLE') !== -1)) ||
+          (headTxt.indexOf('RANK') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('VLE') !== -1 || headTxt.indexOf('POSTER') !== -1));
 
         return byTitle || byHeaders;
       }
@@ -472,18 +482,18 @@
         if (!tables.length) return;
 
         var headingNodes = root.querySelectorAll('h1, h2, h3, h4');
-        var rootText = Array.prototype.map.call(headingNodes, function (n) {
+        var titleTxt = Array.prototype.map.call(headingNodes, function (n) {
           return n.innerText || n.textContent || '';
         }).join(' ');
 
         if (obs) obs.disconnect();
         try {
           Array.prototype.forEach.call(tables, function (table) {
-            if (!isPerformanceTable(table, rootText)) return;
+            if (!isPerformanceTable(table, titleTxt)) return;
 
             table.classList.add('csc-report-table');
 
-            // Wrap table inside a strict viewport-capped scroll container
+            // Wrap inside horizontal scroll container
             var wrap = table.parentElement;
             if (!wrap || !wrap.classList.contains('csc-report-scroll-wrap')) {
               wrap = document.createElement('div');
@@ -499,7 +509,7 @@
               wrap.appendChild(table);
             }
 
-            // Fix ancestor flex/card containers so they never expand past screen width
+            // Lock ancestors within viewport width
             var p = wrap.parentElement;
             var depth = 0;
             while (p && p !== root && depth < 5) {
@@ -508,7 +518,6 @@
               depth++;
             }
 
-            // Force scroll container max-width strictly within phone screen
             var maxW = Math.max(260, window.innerWidth - 36);
             var parent = wrap.parentElement;
             if (parent) {
@@ -517,10 +526,50 @@
               var innerW = parent.clientWidth - pad;
               if (innerW > 240 && innerW < maxW) maxW = innerW;
             }
-            wrap.style.setProperty('max-width', maxW + 'px', 'important');
-            wrap.style.setProperty('width', '100%', 'important');
+            setImp(wrap, {
+              'display': 'block',
+              'width': '100%',
+              'max-width': maxW + 'px',
+              'overflow-x': 'auto',
+              'overflow-y': 'hidden'
+            });
 
-            // Classify columns from headers
+            // Force true HTML table layout inline so no old CSS can stack cells vertically
+            setImp(table, {
+              'display': 'table',
+              'width': 'max-content',
+              'min-width': '100%',
+              'border-collapse': 'collapse',
+              'table-layout': 'auto',
+              'margin': '0',
+              'background': '#ffffff'
+            });
+
+            Array.prototype.forEach.call(table.querySelectorAll('thead'), function (el) {
+              setImp(el, { 'display': 'table-header-group', 'position': 'static', 'width': 'auto' });
+            });
+            Array.prototype.forEach.call(table.querySelectorAll('tbody'), function (el) {
+              setImp(el, { 'display': 'table-row-group', 'width': 'auto' });
+            });
+            Array.prototype.forEach.call(table.querySelectorAll('tfoot'), function (el) {
+              setImp(el, { 'display': 'table-footer-group', 'width': 'auto' });
+            });
+
+            // Style header row & classify columns
+            var headerRows = table.querySelectorAll('thead tr');
+            Array.prototype.forEach.call(headerRows, function (tr) {
+              setImp(tr, {
+                'display': 'table-row',
+                'width': 'auto',
+                'margin': '0',
+                'padding': '0',
+                'border': 'none',
+                'border-radius': '0',
+                'box-shadow': 'none',
+                'background': '#1e3a8a'
+              });
+            });
+
             var ths = table.querySelectorAll('thead th');
             if (!ths.length) ths = table.querySelectorAll('tr:first-child th');
             var colTypes = [];
@@ -530,16 +579,40 @@
               if (/(MANDAL|SERVICE|VLE\s*NAME|NAME|CENTER)/.test(t)) type = 'name';
               else if (/(DISTRICT|VILLAGE|CATEGORY|TYPE|CSC\s*ID)/.test(t)) type = 'text';
               colTypes[idx] = type;
-              th.style.setProperty('text-align', type === 'num' ? 'center' : 'left', 'important');
+
+              setImp(th, {
+                'display': 'table-cell',
+                'position': 'static',
+                'float': 'none',
+                'width': 'auto',
+                'min-width': '0',
+                'max-width': 'none',
+                'padding': '11px 10px',
+                'white-space': 'nowrap',
+                'vertical-align': 'middle',
+                'background': '#1e3a8a',
+                'color': '#ffffff',
+                'font-size': '11px',
+                'font-weight': '800',
+                'letter-spacing': '0.3px',
+                'text-align': type === 'num' ? 'center' : 'left',
+                'border': 'none',
+                'border-right': '1px solid rgba(255,255,255,0.15)',
+                'border-bottom': '2px solid #1e3a8a'
+              });
             });
 
-            // Cleanly align every row & detect Grand Total row accurately
+            // Style every body & footer row cleanly side-by-side
             var rows = table.querySelectorAll('tbody tr, tfoot tr');
-            Array.prototype.forEach.call(rows, function (tr) {
+            Array.prototype.forEach.call(rows, function (tr, rIdx) {
               var tds = tr.querySelectorAll('td');
               if (!tds.length) return;
 
               var rowTxt = (tr.innerText || tr.textContent || '').trim();
+              var leadTxt = Array.prototype.slice.call(tds, 0, 3).map(function (c) {
+                return (c.innerText || c.textContent || '').trim();
+              }).join(' ');
+
               var hasColspan = false;
               var hasDataLabel = false;
               Array.prototype.forEach.call(tds, function (td) {
@@ -550,27 +623,73 @@
               var isTotal =
                 (tr.parentElement && tr.parentElement.tagName === 'TFOOT') ||
                 hasColspan ||
-                /^\s*(GRAND\s+TOTAL|TOTAL)\b/i.test(rowTxt) ||
-                (!hasDataLabel && /\bTOTAL\b/i.test(rowTxt));
+                /\b(GRAND\s+TOTAL|TOTAL)\b/i.test(leadTxt) ||
+                /\bGRAND\s+TOTAL\b/i.test(rowTxt) ||
+                (rIdx === rows.length - 1 && !hasDataLabel);
 
-              if (isTotal) {
-                tr.classList.add('csc-total-row');
-                Array.prototype.forEach.call(tds, function (td) {
-                  td.style.setProperty('background', '#1e3a8a', 'important');
-                  td.style.setProperty('color', '#ffffff', 'important');
-                  td.style.setProperty('text-align', 'center', 'important');
-                  td.style.setProperty('padding', '10px', 'important');
-                });
-              } else {
-                tr.classList.remove('csc-total-row');
-                Array.prototype.forEach.call(tds, function (td, idx) {
-                  var type = colTypes[idx] || 'num';
-                  td.classList.remove('csc-col-name', 'csc-col-text', 'csc-col-num');
-                  td.classList.add('csc-col-' + type);
-                  td.style.setProperty('text-align', type === 'num' ? 'center' : 'left', 'important');
-                  td.style.setProperty('padding', '10px', 'important');
-                });
-              }
+              var rowBg = isTotal ? '#1e3a8a' : (rIdx % 2 === 1 ? '#f8fafc' : '#ffffff');
+              setImp(tr, {
+                'display': 'table-row',
+                'width': 'auto',
+                'margin': '0',
+                'padding': '0',
+                'border': 'none',
+                'border-radius': '0',
+                'box-shadow': 'none',
+                'background': rowBg
+              });
+
+              Array.prototype.forEach.call(tds, function (td, cIdx) {
+                var type = colTypes[cIdx] || 'num';
+                if (isTotal) {
+                  setImp(td, {
+                    'display': 'table-cell',
+                    'position': 'static',
+                    'float': 'none',
+                    'width': 'auto',
+                    'min-width': '0',
+                    'max-width': 'none',
+                    'padding': '10px 10px',
+                    'white-space': 'nowrap',
+                    'vertical-align': 'middle',
+                    'background': '#1e3a8a',
+                    'color': '#ffffff',
+                    'font-size': '12.5px',
+                    'font-weight': '800',
+                    'text-align': 'center',
+                    'border': 'none',
+                    'border-right': '1px solid rgba(255,255,255,0.15)'
+                  });
+                  Array.prototype.forEach.call(td.querySelectorAll('span, b, strong, div'), function (child) {
+                    setImp(child, { 'color': '#ffffff', 'background': 'transparent' });
+                  });
+                } else {
+                  var tdProps = {
+                    'display': 'table-cell',
+                    'position': 'static',
+                    'float': 'none',
+                    'width': 'auto',
+                    'min-width': '0',
+                    'max-width': type === 'text' ? '125px' : 'none',
+                    'overflow': type === 'text' ? 'hidden' : 'visible',
+                    'text-overflow': type === 'text' ? 'ellipsis' : 'clip',
+                    'padding': '9px 10px',
+                    'white-space': 'nowrap',
+                    'vertical-align': 'middle',
+                    'background': 'transparent',
+                    'font-size': type === 'text' ? '11.5px' : '12.5px',
+                    'text-align': type === 'num' ? 'center' : 'left',
+                    'border': 'none',
+                    'border-bottom': '1px solid #e2e8f0',
+                    'border-right': '1px solid #f1f5f9'
+                  };
+                  if (type === 'name') {
+                    tdProps['font-weight'] = '800';
+                    tdProps['color'] = '#1e3a8a';
+                  }
+                  setImp(td, tdProps);
+                }
+              });
             });
           });
         } finally {
