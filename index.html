@@ -440,5 +440,160 @@
       });
     }
   </script>
+<script>
+    (function () {
+      var obs = null;
+
+      function isPerformanceTable(table, rootText) {
+        if (!table || table.closest('#gp-mapping')) return false;
+        var headCells = table.querySelectorAll('thead th');
+        if (!headCells.length) headCells = table.querySelectorAll('tr:first-child th');
+        if (!headCells.length) return false;
+
+        var headTxt = Array.prototype.map.call(headCells, function (h) {
+          return (h.innerText || h.textContent || '').trim().toUpperCase();
+        }).join(' | ');
+
+        var byTitle = /(MANDAL\s+PERFORMANCE|SERVICE\s+(WISE\s+)?PERFORMANCE|TOP\s+PERFORM)/i.test(rootText);
+        var byHeaders =
+          (headTxt.indexOf('MANDAL') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('ACTIVE') !== -1 || headTxt.indexOf('VLE') !== -1)) ||
+          (headTxt.indexOf('SERVICE') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('VLE') !== -1 || headTxt.indexOf('ACTIVE') !== -1)) ||
+          (headTxt.indexOf('RANK') !== -1 && (headTxt.indexOf('TXN') !== -1 || headTxt.indexOf('AMOUNT') !== -1 || headTxt.indexOf('VLE') !== -1));
+
+        return byTitle || byHeaders;
+      }
+
+      function formatMobileReports() {
+        if (window.innerWidth > 768) return;
+        var root = document.getElementById('dynamic-content');
+        if (!root) return;
+
+        var tables = root.querySelectorAll('table');
+        if (!tables.length) return;
+
+        var headingNodes = root.querySelectorAll('h1, h2, h3, h4');
+        var rootText = Array.prototype.map.call(headingNodes, function (n) {
+          return n.innerText || n.textContent || '';
+        }).join(' ');
+
+        if (obs) obs.disconnect();
+        try {
+          Array.prototype.forEach.call(tables, function (table) {
+            if (!isPerformanceTable(table, rootText)) return;
+
+            table.classList.add('csc-report-table');
+
+            // Wrap table inside a strict viewport-capped scroll container
+            var wrap = table.parentElement;
+            if (!wrap || !wrap.classList.contains('csc-report-scroll-wrap')) {
+              wrap = document.createElement('div');
+              wrap.className = 'csc-report-scroll-wrap';
+
+              var hint = document.createElement('div');
+              hint.className = 'csc-swipe-hint';
+              hint.setAttribute('data-html2canvas-ignore', 'true');
+              hint.innerHTML = '<span><i class="fa-solid fa-arrows-left-right"></i> Swipe left / right for all values</span><span style="color:#2563eb;">Scroll &rarr;</span>';
+
+              table.parentNode.insertBefore(hint, table);
+              table.parentNode.insertBefore(wrap, table);
+              wrap.appendChild(table);
+            }
+
+            // Fix ancestor flex/card containers so they never expand past screen width
+            var p = wrap.parentElement;
+            var depth = 0;
+            while (p && p !== root && depth < 5) {
+              p.classList.add('csc-report-parent-fix');
+              p = p.parentElement;
+              depth++;
+            }
+
+            // Force scroll container max-width strictly within phone screen
+            var maxW = Math.max(260, window.innerWidth - 36);
+            var parent = wrap.parentElement;
+            if (parent) {
+              var cs = window.getComputedStyle(parent);
+              var pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+              var innerW = parent.clientWidth - pad;
+              if (innerW > 240 && innerW < maxW) maxW = innerW;
+            }
+            wrap.style.setProperty('max-width', maxW + 'px', 'important');
+            wrap.style.setProperty('width', '100%', 'important');
+
+            // Classify columns from headers
+            var ths = table.querySelectorAll('thead th');
+            if (!ths.length) ths = table.querySelectorAll('tr:first-child th');
+            var colTypes = [];
+            Array.prototype.forEach.call(ths, function (th, idx) {
+              var t = (th.innerText || th.textContent || '').trim().toUpperCase();
+              var type = 'num';
+              if (/(MANDAL|SERVICE|VLE\s*NAME|NAME|CENTER)/.test(t)) type = 'name';
+              else if (/(DISTRICT|VILLAGE|CATEGORY|TYPE|CSC\s*ID)/.test(t)) type = 'text';
+              colTypes[idx] = type;
+              th.style.setProperty('text-align', type === 'num' ? 'center' : 'left', 'important');
+            });
+
+            // Cleanly align every row & detect Grand Total row accurately
+            var rows = table.querySelectorAll('tbody tr, tfoot tr');
+            Array.prototype.forEach.call(rows, function (tr) {
+              var tds = tr.querySelectorAll('td');
+              if (!tds.length) return;
+
+              var rowTxt = (tr.innerText || tr.textContent || '').trim();
+              var hasColspan = false;
+              var hasDataLabel = false;
+              Array.prototype.forEach.call(tds, function (td) {
+                if (td.colSpan && td.colSpan > 1) hasColspan = true;
+                if (td.hasAttribute('data-label')) hasDataLabel = true;
+              });
+
+              var isTotal =
+                (tr.parentElement && tr.parentElement.tagName === 'TFOOT') ||
+                hasColspan ||
+                /^\s*(GRAND\s+TOTAL|TOTAL)\b/i.test(rowTxt) ||
+                (!hasDataLabel && /\bTOTAL\b/i.test(rowTxt));
+
+              if (isTotal) {
+                tr.classList.add('csc-total-row');
+                Array.prototype.forEach.call(tds, function (td) {
+                  td.style.setProperty('background', '#1e3a8a', 'important');
+                  td.style.setProperty('color', '#ffffff', 'important');
+                  td.style.setProperty('text-align', 'center', 'important');
+                  td.style.setProperty('padding', '10px', 'important');
+                });
+              } else {
+                tr.classList.remove('csc-total-row');
+                Array.prototype.forEach.call(tds, function (td, idx) {
+                  var type = colTypes[idx] || 'num';
+                  td.classList.remove('csc-col-name', 'csc-col-text', 'csc-col-num');
+                  td.classList.add('csc-col-' + type);
+                  td.style.setProperty('text-align', type === 'num' ? 'center' : 'left', 'important');
+                  td.style.setProperty('padding', '10px', 'important');
+                });
+              }
+            });
+          });
+        } finally {
+          if (obs && root) obs.observe(root, { childList: true, subtree: true });
+        }
+      }
+
+      var timer = null;
+      function scheduleFormat() {
+        clearTimeout(timer);
+        timer = setTimeout(formatMobileReports, 60);
+      }
+
+      window.addEventListener('load', function () {
+        var root = document.getElementById('dynamic-content');
+        if (root && typeof MutationObserver !== 'undefined') {
+          obs = new MutationObserver(scheduleFormat);
+          obs.observe(root, { childList: true, subtree: true });
+        }
+        scheduleFormat();
+      });
+      window.addEventListener('resize', scheduleFormat);
+    })();
+  </script>
 </body>
 </html>
